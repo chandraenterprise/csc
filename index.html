@@ -1,29 +1,1204 @@
-// GitHub-এ আপলোড করা ছবিগুলো ডিফল্ট হিসেবে লোড করার ফাংশন
-    function loadDefaultAssets() {
-      // ১. ডিফল্ট Front Template লোড (front.png)
-      const fImg = new Image();
-      fImg.crossOrigin = "anonymous";
-      fImg.onload = () => {
-        frontBgImg = fImg;
-        renderAll();
-      };
-      fImg.src = './front.png';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHANDRA ENTERPRISE | তথ্য মিত্র কেন্দ্র - Online Service Portal</title>
+    
+    <!-- Google Fonts for Eye-Catching Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&family=Montserrat:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-      // ২. ডিফল্ট Back Template লোড (back.png)
-      const bImg = new Image();
-      bImg.crossOrigin = "anonymous";
-      bImg.onload = () => {
-        backBgImg = bImg;
-        renderAll();
-      };
-      bImg.src = './back.png';
+    <style>
+        :root {
+            --primary-dark: #030a1c;
+            --primary-navy: #071947;
+            --accent-blue: #0055ff;
+            --bright-cyan: #00d4ff;
+            --gold-bright: #ffb703;
+            --crimson-bright: #d90429;
+            --emerald: #059669;
+            --bg-light: #eef4ff;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+        }
 
-      // ৩. ডিফল্ট Customer Photo লোড (photo.png)
-      const pImg = new Image();
-      pImg.crossOrigin = "anonymous";
-      pImg.onload = () => {
-        customerPhotoImg = pImg;
-        renderAll();
-      };
-      pImg.src = './photo.png';
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* TOP BAR */
+        .topbar {
+            background: linear-gradient(90deg, #020617 0%, #0a1d56 50%, #020617 100%);
+            color: #f8fafc;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            border-bottom: 2px solid var(--gold-bright);
+        }
+
+        .topbar-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .topbar-gold {
+            color: var(--gold-bright);
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        /* HEADER */
+        .header {
+            background: #ffffff;
+            padding: 20px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 6px 25px rgba(7, 25, 71, 0.08);
+            position: relative;
+            z-index: 20;
+        }
+
+        /* BRAND LOGO */
+        .brand-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 35px;
+            font-weight: 900;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #030a1c 0%, #0044cc 45%, #0099ff 85%, #030a1c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0px 2px 3px rgba(0, 68, 204, 0.25));
+            line-height: 1.1;
+        }
+
+        .brand-subtitle-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-bengali {
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(90deg, #b91c1c, #ef4444);
+            padding: 2px 14px;
+            border-radius: 6px;
+            letter-spacing: 1px;
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.3);
+        }
+
+        .brand-owner {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 6px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        /* SEARCH BAR */
+        .search-container {
+            flex: 1;
+            min-width: 260px;
+            max-width: 440px;
+            display: flex;
+            box-shadow: 0 4px 15px rgba(0, 85, 255, 0.12);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+            transition: 0.3s;
+        }
+
+        .search-container:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 4px 20px rgba(0, 85, 255, 0.25);
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 13px 16px;
+            border: none;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            color: var(--text-dark);
+        }
+
+        .search-container button {
+            padding: 0 22px;
+            border: none;
+            background: linear-gradient(135deg, #0044cc, #0077ff);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .search-container button:hover {
+            background: linear-gradient(135deg, #003399, #0055ff);
+        }
+
+        /* HEADER ACTIONS */
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .call-badge {
+            background: linear-gradient(135deg, #047857, #10b981);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+            transition: transform 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .call-badge:hover {
+            transform: translateY(-2px);
+        }
+
+        /* NAVIGATION BAR */
+        nav {
+            background: linear-gradient(90deg, #030a1c, #0a2472, #030a1c);
+            padding: 10px 4%;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        nav button {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 16px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            letter-spacing: 0.4px;
+        }
+
+        nav button:hover, nav button.active-tab {
+            background: linear-gradient(135deg, #ffb703, #fb8500);
+            color: #030a1c;
+            border-color: #ffb703;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 183, 3, 0.4);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            margin: 20px auto;
+            max-width: 1440px;
+            width: 92%;
+            padding: 32px 40px;
+            border-radius: 20px;
+            color: #fff;
+            background: linear-gradient(120deg, #030a1c 0%, #0d2b80 50%, #3b0d75 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 12px 32px rgba(7, 25, 71, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 38px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #ffffff, #7dd3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-sub {
+            font-size: 17px;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+        }
+
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tag-gold {
+            background: linear-gradient(135deg, #ffb703, #fb8500);
+            color: #030a1c;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(255, 183, 3, 0.35);
+        }
+
+        .tag-glass {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .hero-icon {
+            font-size: 80px;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));
+            z-index: 2;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1440px;
+            width: 92%;
+            margin: 0 auto;
+            padding: 15px 0 50px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--primary-navy);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-size: 14.5px;
+            font-weight: 500;
+        }
+
+        /* UNIFIED SERVICE GRID (FAVORITE WEBSITES PINNED FIRST + ALL CATEGORIES) */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid #dbeafe;
+            border-radius: 18px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #0055ff, #00d4ff);
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-7px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 16px 32px rgba(0, 85, 255, 0.16);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        /* PINNED FAVORITE WEBSITE CARD ON HOME GRID */
+        .card.fav-home-card {
+            border-color: #fbbf24;
+            background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+        }
+
+        .card.fav-home-card::before {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            opacity: 1;
+        }
+
+        .unpin-home-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 5;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
+        }
+
+        .unpin-home-btn:hover {
+            background: #fee2e2;
+            border-color: #ef4444;
+            transform: scale(1.1);
+        }
+
+        .icon {
+            font-size: 44px;
+            margin-bottom: 12px;
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+
+        .card:hover .icon {
+            transform: scale(1.12);
+        }
+
+        .card h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--primary-navy);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        /* SUB PAGE PANEL */
+        .panel {
+            display: none;
+            background: #ffffff;
+            max-width: 1250px;
+            width: 92%;
+            margin: 22px auto 50px;
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(7, 25, 71, 0.12);
+            border: 2px solid #dbeafe;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .panel h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary-navy);
+        }
+
+        .back {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #fff;
+            border: 0;
+            padding: 11px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 13.5px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .back:hover {
+            background: linear-gradient(135deg, #0044cc, #0077ff);
+            transform: translateX(-3px);
+        }
+
+        /* SUB SERVICES GRID */
+        .subgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .sub {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .sub:hover {
+            background: #eff6ff;
+            border-color: var(--accent-blue);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0, 85, 255, 0.14);
+        }
+
+        .sub.pinned-sub {
+            border-color: #fbbf24;
+            background: #fffdf5;
+        }
+
+        .sub-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .sub-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #003399;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* STAR FAVORITE BUTTON ON SUB-ITEM CARDS */
+        .star-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+        .star-btn:hover {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            transform: scale(1.12);
+        }
+
+        .star-btn.is-fav {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+        }
+
+        .small {
+            font-size: 13.5px;
+            color: #475569;
+            margin-top: 8px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .open-tag {
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* FOOTER */
+        footer {
+            background: linear-gradient(180deg, #040d26 0%, #020617 100%);
+            color: #f8fafc;
+            padding: 35px 5% 25px;
+            border-top: 4px solid var(--gold-bright);
+        }
+
+        .footer-grid {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .footer-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--gold-bright);
+            letter-spacing: 1px;
+        }
+
+        .footer-sub {
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-top: 4px;
+        }
+
+        .footer-info p {
+            margin-top: 8px;
+            font-size: 14.5px;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        .footer-info strong {
+            color: #ffffff;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 18px;
+            font-size: 13.5px;
+            color: #94a3b8;
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media(max-width: 768px) {
+            .brand-title { font-size: 26px; }
+            .brand-bengali { font-size: 18px; }
+            .hero { padding: 25px 22px; flex-direction: column; align-items: flex-start; }
+            .hero h1 { font-size: 26px; }
+            .hero-icon { font-size: 55px; }
+            .panel { padding: 22px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="topbar-item">
+            <span>📍</span>
+            <span>Address: <span class="topbar-gold">Madanmohanpur, Rathtala, Bankura</span></span>
+        </div>
+        <div class="topbar-item">
+            <span>👤 Proprietor: <span class="topbar-gold">Santu Chandra</span></span>
+            <span>|</span>
+            <span>📞 <span class="topbar-gold">9735351587</span></span>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="brand-box">
+            <span class="brand-title">CHANDRA ENTERPRISE</span>
+            <div class="brand-subtitle-row">
+                <span class="brand-bengali">তথ্য মিত্র কেন্দ্র</span>
+                <span class="brand-owner">Prop: Santu Chandra | Madanmohanpur, Rathtala, Bankura</span>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input id="search" type="text" placeholder="Search Services, Farmer, AI Tools, Scholarship, PAN..." oninput="searchService()">
+            <button onclick="searchService()">🔍</button>
+        </div>
+
+        <div class="header-actions">
+            <a href="tel:9735351587" class="call-badge">
+                📞 9735351587
+            </a>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav id="topNav">
+        <button class="active-tab" onclick="home(this)">🏠 ALL SERVICES</button>
+        <button onclick="openPanel('govt_schemes', this)">🏛️ GOVT</button>
+        <button onclick="openPanel('farmer', this)">🌾 FARMER</button>
+        <button onclick="openPanel('scholarships', this)">🎓 SCHOLARSHIPS</button>
+        <button onclick="openPanel('jobs', this)">💼 JOBS & RECRUITMENT</button>
+        <button onclick="openPanel('admissions', this)">🏫 ADMISSIONS</button>
+        <button onclick="openPanel('board_results', this)">📜 EXAM RESULTS</button>
+        <button onclick="openPanel('bank', this)">🏦 BANKING</button>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>DIGITAL ONLINE SERVICE PORTAL</h1>
+            <p class="hero-sub">Fast • Reliable • Secure — All Government, Farmer, AI & Citizen Services Under One Roof</p>
+            <div class="hero-badges">
+                <span class="tag-gold">⚡ Instant PVC Card & Farmer ID</span>
+                <span class="tag-glass">📍 Madanmohanpur, Rathtala, Bankura</span>
+                <span class="tag-glass">📞 Helpline: 9735351587</span>
+            </div>
+        </div>
+        <div class="hero-icon">💻</div>
+    </section>
+
+    <!-- MAIN UNIFIED GRID (FAVORITE WEBSITES APPEAR AT #1, #2... RIGHT BEFORE CATEGORIES) -->
+    <main class="container" id="homePage">
+        <div class="section-header">
+            <h2 class="title">⭐ Explore Our Service Categories</h2>
+            <p class="subtitle">Open any category and click the ☆ star on any website to pin it directly at the #1 top spot here</p>
+        </div>
+        <div class="grid" id="serviceGrid"></div>
+    </main>
+
+    <!-- SUB PAGE PANEL -->
+    <section id="panel" class="panel"></section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">CHANDRA ENTERPRISE</div>
+                <div class="footer-sub">তথ্য মিত্র কেন্দ্র — Common Service Center</div>
+                <p style="margin-top:10px; font-size:13.5px; color:#94a3b8;">
+                    Your trusted digital portal for Online Form Fill-up, Government Schemes, Farmer Services, AI Tools, Scholarships, PVC ID Card Printing, Banking, and Bill Payments.
+                </p>
+            </div>
+            <div class="footer-info">
+                <h4 style="color:#ffb703; font-family:'Montserrat',sans-serif; margin-bottom:8px;">CENTER DETAILS</h4>
+                <p>👤 <strong>Name:</strong> Santu Chandra</p>
+                <p>📍 <strong>Address:</strong> Madanmohanpur, Rathtala, Bankura</p>
+                <p>📞 <strong>Mobile / WhatsApp:</strong> 9735351587</p>
+                <p>✉️ <strong>Email:</strong> chandraenterprise.mmpur@gmail.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 <strong>CHANDRA ENTERPRISE (তথ্য মিত্র কেন্দ্র)</strong> — All Rights Reserved.
+        </div>
+    </footer>
+
+<script>
+/* =========================================================
+   COMPLETE SERVICE DATABASE
+========================================================= */
+const services = {
+
+    /* 1. GOVT SCHEMES & CITIZEN PORTALS */
+    govt_schemes: {
+        title: "🏛️ State & Central Govt Schemes & Citizen Services (রাজ্য ও কেন্দ্র সরকার)",
+        icon: "🏛️",
+        items: [
+            ["Jai Bangla Pension Scheme", "পশ্চিমবঙ্গ জয় বাংলা সামাজিক সুরক্ষা পেনশন পোর্টাল", "https://jaibangla.wb.gov.in/"],
+            ["Annapurna Yojana Portal", "পশ্চিমবঙ্গ অন্নপূর্ণা যোজনা প্রকল্প স্ট্যাটাস ও পোর্টাল", "https://socialsecurity.wb.gov.in/"],
+            ["NSAP Central Pension", "জাতীয় বার্ধক্য ভাতা, বিধবা ভাতা ও অন্নপূর্ণা যোজনা", "https://nsap.nic.in/"],
+            ["UIDAI MyAadhaar Portal", "আধার কার্ড ডাউনলোড, আপডেট ও ভেরিফিকেশন", "https://myaadhaar.uidai.gov.in/"],
+            ["Voter ID Services (ECI)", "নতুন ভোটার কার্ড আবেদন, সংশোধন ও e-EPIC ডাউনলোড", "https://voters.eci.gov.in/"],
+            ["Passport Seva India", "নতুন পাসপোর্ট আবেদন ও অ্যাপয়েন্টমেন্ট বুকিং", "https://www.passportindia.gov.in/"],
+            ["Ration Card Main Portal", "West Bengal Food & Supplies (খাদ্য সাথী পোর্টাল)", "https://food.wb.gov.in/"],
+            ["Voter Card Search", "ভোটার কার্ড এর নাম্বার দিয়ে তার ডিটেলেস দেখতে । ", "https://electoralsearch.eci.gov.in/"],
+            ["Download e-Ration Card", "ডিজিটাল রেশন কার্ড ডাউনলোড", "https://wbpds.wb.gov.in/E_Card_Download.aspx"],
+            ["Ayushman Bharat Beneficiary", "আয়ুষ্মান ভারত কার্ড চেক ও ডাউনলোড", "https://beneficiary.nha.gov.in/"],
+            ["Ayushman UMP Login", "Ayushman Bharat Operator / UMP Login Portal", "https://ump.pmjay.gov.in/"],
+            ["OPD Doctor Appointment", "অনলাইনে সরকারি হাসপাতালের OPD টিকিট বুকিং", "https://www.wbhealth.gov.in/"],
+            ["WB e-District Portal", "ইনকাম, ডোমিসাইল ও অন্যান্য সরকারি সার্টিফিকেট", "https://edistrict.wb.gov.in/"],
+            ["Caste Certificate WB", "SC / ST / OBC কাস্ট সার্টিফিকেট আবেদন ও স্ট্যাটাস", "https://castcertificatewb.gov.in/"],
+            ["Yuba Shree / Employment Bank", "যুবশ্রী ও কর্মসংস্থান ব্যাংক প্রকল্প পোর্টাল", "https://employmentbankwb.gov.in/"],
+            ["e-Shram Portal", "অসংগঠিত ক্ষেত্রের শ্রমিকদের ই-শ্রম কার্ড পোর্টাল", "https://eshram.gov.in/"],
+            ["UMANG Official Portal", "একই পোর্টালে সমস্ত কেন্দ্রীয় ও রাজ্য সরকারি পরিষেবা", "https://web.umang.gov.in/"],
+            ["NPCI Aadhaar Seeding", "ব্যাংক অ্যাকাউন্টে আধার লিংক ও DBT স্ট্যাটাস চেক", "https://www.npci.org.in/"],
+            ["DigiLocker Official", "ডিজিটাল ডকুমেন্ট ও সার্টিফিকেট ডাউনলোড পোর্টাল", "https://www.digilocker.gov.in/"],
+            ["Banglar Shiksha Portal", "পশ্চিমবঙ্গ স্কুল শিক্ষা পোর্টাল", "https://banglarshiksha.gov.in/"]
+        ]
+    },
+
+    /* 2. FARMER */
+    farmer: {
+        title: "🌾 Farmer Services & Agriculture Portals (কৃষক সেবা)",
+        icon: "🌾",
+        items: [
+            ["Farmer ID Registration & Card (WB AgriStack)", "পশ্চিমবঙ্গ ফার্মার আইডি (AgriStack) রেজিস্ট্রেশন ও কার্ড ডাউনলোড", "https://wbfr.agristack.gov.in/farmer-registry-wb/#/"],
+            ["PM-KISAN Samman Nidhi", "পিএম কিষাণ সম্মান নিধি নতুন আবেদন, e-KYC ও স্ট্যাটাস চেক", "https://pmkisan.gov.in/"],
+            ["Krishak Bandhu (কৃষক বন্ধু)", "পশ্চিমবঙ্গ কৃষক বন্ধু প্রকল্প আবেদন ও পেমেন্ট স্ট্যাটাস চেক", "https://krishakbandhu.wb.gov.in/"],
+            ["Banglar Bhumi (জমির তথ্য ও পর্চা)", "জমির খতিয়ান, দাগ নম্বর, পর্চা ও মিউটেশন আবেদন", "https://banglarbhumi.gov.in/"],
+            ["Kisan Mandi / e-Paddy Procurement", "সরকারি ধান বিক্রয় (Kisan Mandi) রেজিস্ট্রেশন ও স্লট বুকিং", "https://epaddy.wb.gov.in/"],
+            ["Bangla Shasya Bima (ফসল বীমা)", "পশ্চিমবঙ্গ বাংলা শস্য বীমা যোজনা পোর্টাল ও স্ট্যাটাস", "https://banglashasyabima.net/"],
+            ["PM Fasal Bima Yojana (PMFBY)", "কেন্দ্রীয় প্রধানমন্ত্রী ফসল বীমা যোজনা ও প্রিমিয়াম ক্যালকুলেটর", "https://pmfby.gov.in/"],
+            ["Matir Katha (মাটির কথা)", "পশ্চিমবঙ্গ কৃষি দপ্তরের ফসল ও মাটি সংক্রান্ত তথ্য পোর্টাল", "https://matirkatha.net/"],
+            ["Soil Health Card Portal", "জমির মাটি পরীক্ষা ও সয়েল হেলথ কার্ড ডাউনলোড", "https://soilhealth.dac.gov.in/"],
+            ["e-NAM National Agriculture Market", "অনলাইনে ফসল কেনা-বেচার জাতীয় কৃষি বাজার পোর্টাল", "https://www.enam.gov.in/"]
+        ]
+    },
+
+    /* 3. ALL AI TOOLS WITH DESCRIPTIONS */
+    ai_tools: {
+        title: "🤖 AI Tools (সব ধরনের এআই টুলস ও তাদের কাজ)",
+        icon: "🤖",
+        items: [
+            ["ChatGPT (OpenAI)", "লেখালেখি, কোডিং, অনুবাদ, প্রশ্নোত্তর ও যেকোনো কাজের সেরা AI চ্যাটবট", "https://chatgpt.com/"],
+            ["Google Gemini", "গুগলের অ্যাডভান্সড AI অ্যাসিস্ট্যান্ট — লেখা, ছবি বিশ্লেষণ ও কোডিংয়ের জন্য", "https://gemini.google.com/"],
+            ["Claude AI (Anthropic)", "বড় ডকুমেন্ট পড়া, প্রফেশনাল লেখা ও নিখুঁত কোডিং করার AI টুল", "https://claude.ai/"],
+            ["Perplexity AI", "ইন্টারনেট থেকে রিয়েল-টাইম তথ্য ও রেফারেন্সসহ সার্চ করার AI ইঞ্জিন", "https://www.perplexity.ai/"],
+            ["ElevenLabs (Voice & Audio AI)", "যেকোনো লেখাকে একদম মানুষের মতো বাস্তব ভয়েসে (Text-to-Speech) রূপান্তর ও ভয়েস ক্লোনিং করার সেরা AI", "https://elevenlabs.io/"],
+            ["Google Flow / VideoFX (Google AI Video)", "গুগলের AI ভিডিও মেকিং ও ক্রিয়েটিভ স্টোরিটেলিং টুল — টেক্সট থেকে সিনেমাটিক ভিডিও তৈরি", "https://labs.google/fx/tools/flow"],
+            ["Suno AI (AI Song & Music Generator)", "যেকোনো বাংলা বা ইংরেজি লিরিক্স ও প্রম্পট থেকে সম্পূর্ণ সুর ও ভোকালসহ গান তৈরির AI", "https://suno.com/"],
+            ["Udio AI (Music & Vocal Creator)", "উচ্চমানের স্টুডিও কোয়ালিটি মিউজিক ট্র্যাক ও সম্পূর্ণ গান তৈরির AI টুল", "https://www.udio.com/"],
+            ["AIVA (AI Music Composer)", "ভিডিও, গেম বা বিজ্ঞাপনের জন্য ব্যাকগ্রাউন্ড মিউজিক ও ইন্সট্রুমেন্টাল সুর তৈরির AI", "https://www.aiva.ai/"],
+            ["Mubert AI (Royalty-Free Music)", "ইউটিউব ভিডিও ও রিলসের জন্য কপিরাইট-মুক্ত ব্যাকগ্রাউন্ড মিউজিক তৈরির AI", "https://mubert.com/"],
+            ["VocalRemover AI", "যেকোনো গান থেকে ভোকাল (গলার স্বর) এবং মিউজিক (কারাওকে) আলাদা করার AI টুল", "https://vocalremover.org/"],
+            ["Runway ML (Gen-3 Video AI)", "টেক্সট বা ছবি থেকে প্রফেশনাল AI ভিডিও তৈরি ও ভিডিও এডিটিং টুল", "https://runwayml.com/"],
+            ["Kling AI (Video Generator)", "ছবি ও লেখা থেকে অত্যন্ত বাস্তবসম্মত হাই-কোয়ালিটি AI ভিডিও তৈরির টুল", "https://klingai.com/"],
+            ["Luma Dream Machine", "দ্রুত এবং স্মুথ থ্রি-ডি ও সিনেমাটিক AI ভিডিও জেনারেট করার টুল", "https://lumalabs.ai/dream-machine"],
+            ["HeyGen (AI Avatar Video)", "ছবি বা AI অ্যাভাটার দিয়ে কথা বলার ভিডিও ও লিপ-সিঙ্ক ভিডিও তৈরির টুল", "https://www.heygen.com/"],
+            ["Midjourney", "প্রম্পট লিখে হাই-কোয়ালিটি আর্ট, পোস্টার ও রিয়েলিস্টিক ছবি তৈরির AI", "https://www.midjourney.com/"],
+            ["Leonardo AI", "লোগো, ব্যানার, থাম্বনেইল এবং গ্রাফিক ডিজাইনের ছবি তৈরির ফ্রি AI টুল", "https://leonardo.ai/"],
+            ["Ideogram AI", "ছবির ভেতরে নিখুঁত ইংরেজি লেখা ও টাইপোগ্রাফি সহ পোস্টার/লোগো তৈরির AI", "https://ideogram.ai/"],
+            ["Adobe Firefly", "ফটোশপের নির্মাতা অ্যাডোবির AI ইমেজ জেনারেটর ও ব্যাকগ্রাউন্ড এডিটিং টুল", "https://firefly.adobe.com/"],
+            ["Remove.bg (Background Remover)", "যেকোনো পাসপোর্ট বা প্রোডাক্ট ছবির ব্যাকগ্রাউন্ড এক ক্লিকে পরিষ্কার করার AI", "https://www.remove.bg/"],
+            ["Canva Magic Studio", "ব্যানার, পোস্টার, কার্ড ও সোশ্যাল মিডিয়া ডিজাইন তৈরির AI প্ল্যাটফর্ম", "https://www.canva.com/"],
+            ["Gamma AI (Presentation & PPT)", "মাত্র কয়েক সেকেন্ডে প্রফেশনাল প্রেজেন্টেশন (PPT) ও ওয়েবপেজ তৈরির AI", "https://gamma.app/"]
+        ]
+    },
+
+    /* 4. SCHOLARSHIPS */
+    scholarships: {
+        title: "🎓 Scholarship Portals (স্কলারশিপ পোর্টাল)",
+        icon: "🎓",
+        items: [
+            ["OASIS Scholarship", "SC, ST & OBC ছাত্র-ছাত্রীদের জন্য ওএসিস স্কলারশিপ", "https://oasis.gov.in/"],
+            ["Swami Vivekananda Scholarship (SVMCM)", "স্বামী বিবেকানন্দ মেরিট-কাম-মিন্স স্কলারশিপ পোর্টাল", "https://svmcm.wbhed.gov.in/"],
+            ["Aikyashree Scholarship", "সংখ্যালঘু (Minority) ছাত্র-ছাত্রীদের জন্য ঐক্যশ্রী স্কলারশিপ", "https://wbmdfcscholarship.in/"],
+            ["Kanyashree Prakalpa", "পশ্চিমবঙ্গ কন্যাশ্রী প্রকল্প পোর্টাল", "https://wbkanyashree.gov.in/"],
+            ["National Scholarship Portal (NSP)", "কেন্দ্রীয় সরকারি সমস্ত স্কলারশিপ পোর্টাল", "https://scholarships.gov.in/"],
+            ["Nabanna Scholarship (CMRF)", "মুখ্যমন্ত্রী ত্রাণ তহবিল স্কলারশিপ তথ্য ও পোর্টাল", "http://wbcmo.gov.in/"]
+        ]
+    },
+
+    /* 5. JOBS & RECRUITMENT */
+    jobs: {
+        title: "💼 Online Job Applications & Recruitment Portals",
+        icon: "💼",
+        items: [
+            ["Staff Selection Commission (SSC)", "CGL, CHSL, MTS, GD Constable Form Fillup, Admit & Result", "https://ssc.gov.in/"],
+            ["West Bengal Public Service Commission (WBPSC)", "WBCS, Clerkship, Miscellaneous Apply, Admit & Result", "https://psc.wb.gov.in/"],
+            ["Railway Recruitment Board (RRB)", "NTPC, Group D, ALP Form Fillup & Admit Card", "https://indianrailways.gov.in/"],
+            ["WB Police Recruitment Board (WBPRB)", "Constable, SI Recruitment Apply, Admit & Result", "https://prb.wb.gov.in/"],
+            ["WB Health Recruitment Board (WBHRB)", "Doctor, Nurse & Health Staff Recruitment Portal", "https://www.wbhrb.in/"],
+            ["WB Primary Education Board (WBBPE)", "Primary TET Apply, Admit Card & Result", "https://wbbpe.org/"],
+            ["WB School Service Commission (WBSSC)", "SLST School Teacher Application & Notices", "http://www.westbengalssc.com/"],
+            ["UPSC Official Portal", "IAS, IPS, NDA, CDS Form Fillup, Admit & Result", "https://upsc.gov.in/"],
+            ["IBPS Bank Recruitment Portal", "Bank PO, Clerk, RRB Form Fillup, Admit & Result", "https://www.ibps.in/"],
+            ["NTA Exam Portal (NEET / JEE / CUET)", "National Testing Agency Exams, Admit Card & Result", "https://nta.ac.in/"]
+        ]
+    },
+
+    /* 6. ADMISSIONS & EDUCATION */
+    admissions: {
+        title: "🏫 College / University Admission & Education Boards",
+        icon: "🏫",
+        items: [
+            ["WB Centralized College Admission (UG)", "পশ্চিমবঙ্গ সমস্ত ডিগ্রি কলেজের সেন্ট্রালাইজড ইউজি অ্যাডমিশন পোর্টাল", "https://wbcap.in/"],
+            ["Netaji Subhas Open University (NSOU)", "নেতাজী ওপেন ইউনিভার্সিটি UG / PG / B.Ed অ্যাডমিশন ও ফি পেমেন্ট", "http://www.wbnsou.ac.in/"],
+            ["Bankura University Portal", "বাঁকুড়া বিশ্ববিদ্যালয় অ্যাডমিশন, রেজিস্ট্রেশন ও এক্সাম ফর্ম", "https://www.bankurauniv.ac.in/"],
+            ["Burdwan University Student Portal", "বর্ধমান বিশ্ববিদ্যালয় অ্যাডমিশন, ফর্ম ফিলাপ ও ফি পেমেন্ট", "https://www.buruniv.ac.in/"],
+            ["Calcutta University Admission & Registration", "কলকাতা বিশ্ববিদ্যালয় ইউজি ও পিজি অ্যাডমিশন ও ফি", "https://www.caluniv.ac.in/"],
+            ["Vidyasagar University Online Admission", "বিদ্যাসাগর বিশ্ববিদ্যালয় PG ও সার্টিফিকেট অ্যাডমিশন", "http://www.vidyasagar.ac.in/"],
+            ["Kalyani University Online Portal", "কল্যাণী বিশ্ববিদ্যালয় অ্যাডমিশন, রেজিস্ট্রেশন ও ফি পেমেন্ট", "https://klyuniv.ac.in/"],
+            ["WB Higher Secondary Council (WBCHSE)", "উচ্চমাধ্যমিক রেজিস্ট্রেশন, মার্কশিট/সার্টিফিকেট অনলাইন আবেদন", "https://wbchse.wb.gov.in/"],
+            ["WB Madhyamik Board (WBBSE)", "মাধ্যমিক বোর্ড অনলাইন পোর্টাল ও পরিষেবা", "https://wbbse.wb.gov.in/"]
+        ]
+    },
+
+    /* 7. EXAM RESULTS */
+    board_results: {
+        title: "📜 Board & Competitive Exam Results",
+        icon: "📜",
+        items: [
+            ["WB Exam Results (Madhyamik / HS / All)", "পশ্চিমবঙ্গ মাধ্যমিক, উচ্চমাধ্যমিক ও অন্যান্য পরীক্ষার রেজাল্ট", "https://wbresults.nic.in/"],
+            ["CBSE Class 10th & 12th Results", "CBSE বোর্ডের 10th এবং 12th পরীক্ষার ফলাফল", "https://cbseresults.nic.in/"],
+            ["ICSE & ISC Board Results (CISCE)", "ICSE Class 10 & ISC Class 12 Results Portal", "https://cisce.org/"]
+        ]
+    },
+
+    /* 8. PAN CARD & PVC CARD SERVICES */
+    pan_id: {
+        title: "🪪 PAN Card & PVC ID Card Services",
+        icon: "🪪",
+        items: [
+            ["All ID Card to PVC Print (Crop2PVC)", "যেকোনো আইডি কার্ড (Aadhaar, Voter, PAN, Farmer ID) PVC সাইজে ক্রপ", "https://www.crop2pvc.com/"],
+            ["NSDL PAN Service (CSC)", "Protean (NSDL) CSC PAN Services", "https://egovcsc.csccloud.in/nsdl/"],
+            ["NSDL PAN Dashboard", "NSDL CSC PAN Application Dashboard", "https://egovcsc.csccloud.in/nsdl/dashboard"],
+            ["NSDL - e-PAN Download", "Download e-PAN through official Protean service", "https://onlineservices.proteantech.in/paam/requestAndDownloadEPAN.html"],
+            ["UTIITSL PAN Service (CSC)", "Official UTIITSL PAN Online Services", "https://www.myutiitsl.com/panonlineservices/CSCLogin"],
+            ["UTIITSL - e-PAN Download", "Download e-PAN through UTIITSL Portal", "https://www.pan.utiitsl.com/PAN_ONLINE/ePANCardHome"],
+            ["AgriStack Farmer ID Card", "AgriStack অফিসিয়াল ওয়েবসাইট থাকে ডাউনলোড করা পিডিএফ ফাইল উপলোডে করে তা থাকে Id Card Create করুন ।  তবে মনে রাখবেন এই কার্ড শুধু মাত্র ব্যক্তিগত ব্যবহার করার জন্য । কোনো অফিসিয়াল কাজের জন্য নয়। ", "https://ezysevatools.ai.studio/farmer-id-card"]
+        ]
+    },
+
+    /* 9. ELECTRICITY & UTILITY BILLS */
+    utility: {
+        title: "⚡ Electricity (WBSEDCL), Parivahan & Utility Bills",
+        icon: "⚡",
+        items: [
+            ["WBSEDCL Online Bill Pay", "ইলেকট্রিক বিল অনলাইন পেমেন্ট পোর্টাল", "https://portal.wbsedcl.in/onlinepay/OnlineBillPay.jsp"],
+            ["eChallan – Digital Traffic (NextGeb)", "পুরাতন গাড়ির ই -চালান জমা করতে । ", "https://echallan.parivahan.nic.in/challan/challan-services"],
+            ["WBSEDCL New Connection Application", "নতুন ইলেকট্রিক কানেকশনের অনলাইন আবেদন", "https://portal.wbsedcl.in/LTConsumerLogin/NewConnection_LT.jsp"],
+            ["Mobile & DTH Recharge (Bharat BillPay)", "মোবাইল, ডিটিএইচ এবং অন্যান্য বিল পেমেন্ট", "https://www.bharatbillpay.com/"],
+            ["Parivahan Sewa Main Portal", "গাড়ির রেজিস্ট্রেশন ও সমস্ত পরিবহণ পরিষেবা", "https://parivahan.gov.in/"],
+            ["Driving Licence (Sarathi)", "নতুন ড্রাইভিং লাইসেন্স, লার্নার ও রিনিউয়াল", "https://sarathi.parivahan.gov.in/"],
+            ["Road Traffic e-Challan Pay", "গাড়ির চালান চেক এবং অনলাইন পেমেন্ট", "https://echallan.parivahan.gov.in/index/accused-challan"]
+        ]
+    },
+
+    /* 10. BANKING SERVICES */
+    bank: {
+        title: "🏦 Banking & Financial Services",
+        icon: "🏦",
+        items: [
+            ["Union Bank BC Portal", "Union Bank Kiosk / BC Banking Login", "https://fiservices2.unionbankofindia.bank.in:9511/kiosk/bclogin"],
+            ["Union Bank Internet Banking", "Union Bank Corporate & Retail Internet Banking", "https://www.unionbankonline.co.in/corp/AuthenticationController?START_TRAN_FLAG=Y&FORMSGROUP_ID__=AuthenticationFG&EVENT_ID=LOAD&FG_BUTTONS__=LOAD&ACTION.LOAD=Y&AuthenticationFG.LOGIN_FLAG=1&BANK_ID=026&LANGUAGE_ID=001"],
+            ["CSC DigiPay Web", "AEPS Money Withdrawal, Balance Check & DMT", "https://digipayweb.csccloud.in/dashboard/"]
+        ]
+    },
+
+    /* 11. LOTTERY RESULTS */
+    lottery: {
+        title: "🎯 Lottery Sambad & Live Result Portals",
+        icon: "🎯",
+        items: [
+            ["Lottery Sambad (Official)", "ডিয়ার ও লটারি সংবাদ রেজাল্ট পোর্টাল (1 PM, 6 PM, 8 PM)", "https://www.lotterysambad.com/"],
+            ["Dhan Kesari Result", "ধানকেশরী লটারি রেজাল্ট ডিরেক্ট পোর্টাল", "https://www.dhankesari.com/"]
+        ]
     }
+};
+
+/* =========================================================
+   MAIN CATEGORY CARDS (NO FAVORITE BUTTON ON THESE)
+========================================================= */
+const categoryCards = [
+    ["🏛️", "Govt Schemes (রাজ্য ও কেন্দ্র)", "govt_schemes", "Lakshmir Bhandar, Jai Bangla, Aadhaar, Voter ID, Passport, Ration, Ayushman"],
+    ["🌾", "Farmer (কৃষক সেবা)", "farmer", "AgriStack Farmer ID, PM-KISAN, Krishak Bandhu, Banglar Bhumi, Kisan Mandi"],
+    ["🤖", "AI Tools", "ai_tools", "ChatGPT, Gemini, ElevenLabs Voice, Google Flow Video, Suno & Udio Music AI"],
+    ["🎓", "Scholarships", "scholarships", "OASIS, Swami Vivekananda (SVMCM), Aikyashree, Kanyashree, NSP, Nabanna"],
+    ["💼", "Jobs & Recruitment", "jobs", "SSC, WBPSC, Railway, WB Police, Primary TET, UPSC, IBPS, NTA"],
+    ["🏫", "Admissions & Boards", "admissions", "College UG Admission, NSOU, Bankura & Burdwan Univ, WBBSE, WBCHSE"],
+    ["📜", "Exam Results", "board_results", "Madhyamik, Higher Secondary (HS), CBSE & ICSE Board Results"],
+    ["🪪", "PAN & PVC ID Card", "pan_id", "Crop2PVC Card Print, NSDL & UTIITSL PAN, Instant e-PAN Download"],
+    ["⚡", "Electricity, Transport & Bills", "utility", "WBSEDCL New Connection, Bill Pay, Receipt, Parivahan Licence & e-Challan"],
+    ["🏦", "Banking Services", "bank", "Union Bank BC Kiosk, Internet Banking, CSC DigiPay AEPS"],
+    ["🎯", "Lottery Sambad", "lottery", "Lottery Sambad (1 PM, 6 PM, 8 PM) & Dhan Kesari Live Result"]
+];
+
+/* =========================================================
+   SUB-WEBSITE FAVORITE PINNING SYSTEM
+   (Clicking ☆ inside any category pins that website to #1 on Home Grid)
+========================================================= */
+const FAV_SITE_KEY = "chandra_enterprise_fav_websites_v1";
+
+function getFavWebsites() {
+    try {
+        const saved = localStorage.getItem(FAV_SITE_KEY);
+        return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function isSiteFavorite(url) {
+    return getFavWebsites().some(item => item.url === url);
+}
+
+function toggleSubWebsiteFavorite(event, name, desc, url, icon, currentPanelKey) {
+    event.stopPropagation(); // Don't open external link when clicking star
+    let favs = getFavWebsites();
+    const existingIdx = favs.findIndex(f => f.url === url);
+
+    if (existingIdx > -1) {
+        // Remove from favorites
+        favs.splice(existingIdx, 1);
+    } else {
+        // Add to the very front (#1 position)
+        favs.unshift({ name: name, desc: desc, url: url, icon: icon });
+    }
+
+    localStorage.setItem(FAV_SITE_KEY, JSON.stringify(favs));
+
+    // Refresh home grid in background & re-render current panel so pinned item moves to top of sub-list too
+    renderHomeGrid();
+    if (currentPanelKey) {
+        openPanel(currentPanelKey);
+    } else {
+        searchService();
+    }
+}
+
+function unpinFromHome(event, url) {
+    event.stopPropagation();
+    let favs = getFavWebsites();
+    favs = favs.filter(f => f.url !== url);
+    localStorage.setItem(FAV_SITE_KEY, JSON.stringify(favs));
+    renderHomeGrid();
+}
+
+/* =========================================================
+   RENDER HOME GRID:
+   1) Pinned Favorite Sub-Websites (#1, #2, #3...)
+   2) Followed immediately by All Main Category Cards in same grid
+========================================================= */
+function renderHomeGrid() {
+    const favWebsites = getFavWebsites();
+    let html = "";
+
+    // 1. Render Favorite Sub-Websites FIRST in the exact same grid style
+    favWebsites.forEach(site => {
+        html += `
+            <div class="card fav-home-card" onclick="window.open('${site.url}', '_blank', 'noopener,noreferrer')" title="Open ${site.name}">
+                <button class="unpin-home-btn" onclick="unpinFromHome(event, '${site.url}')" title="Remove from Top Favorites">⭐</button>
+                <div class="icon">${site.icon || '🔗'}</div>
+                <h3>${site.name}</h3>
+                <p>${site.desc}</p>
+            </div>
+        `;
+    });
+
+    // 2. Render Main Category Cards right after (NO star button on these)
+    categoryCards.forEach(card => {
+        html += `
+            <div class="card" onclick="openPanel('${card[2]}')">
+                <div class="icon">${card[0]}</div>
+                <h3>${card[1]}</h3>
+                <p>${card[3]}</p>
+            </div>
+        `;
+    });
+
+    document.getElementById("serviceGrid").innerHTML = html;
+}
+
+/* =========================================================
+   OPEN SUB-CATEGORY PANEL (WITH STAR BUTTON ON EVERY WEBSITE)
+========================================================= */
+function openPanel(key, btnElement = null) {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active-tab"));
+    if (btnElement) {
+        btnElement.classList.add("active-tab");
+    }
+
+    const service = services[key];
+    if (!service) return;
+
+    // Sort items inside panel so pinned ones also appear first inside the category
+    const pinnedItems = service.items.filter(item => isSiteFavorite(item[2]));
+    const unpinnedItems = service.items.filter(item => !isSiteFavorite(item[2]));
+    const sortedItems = [...pinnedItems, ...unpinnedItems];
+
+    let html = `
+        <div class="panel-top">
+            <h2>${service.title}</h2>
+            <button class="back" onclick="home()">← Back to All Services</button>
+        </div>
+        <div class="subgrid">
+    `;
+
+    sortedItems.forEach(item => {
+        const pinned = isSiteFavorite(item[2]);
+        const safeName = item[0].replace(/'/g, "\'");
+        const safeDesc = item[1].replace(/'/g, "\'");
+        const safeIcon = service.icon || "🔗";
+
+        html += `
+            <div class="sub ${pinned ? 'pinned-sub' : ''}" onclick="window.open('${item[2]}', '_blank', 'noopener,noreferrer')">
+                <div>
+                    <div class="sub-header-row">
+                        <div class="sub-title">🔗 ${item[0]}</div>
+                        <button class="star-btn ${pinned ? 'is-fav' : ''}" 
+                                onclick="toggleSubWebsiteFavorite(event, '${safeName}', '${safeDesc}', '${item[2]}', '${safeIcon}', '${key}')"
+                                title="${pinned ? 'Remove from Top Favorites' : 'Pin this site to #1 on Home'}">
+                            ${pinned ? '⭐' : '☆'}
+                        </button>
+                    </div>
+                    <div class="small">${item[1]}</div>
+                </div>
+                <div class="open-tag">Visit Official Portal ↗</div>
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+
+    document.getElementById("panel").innerHTML = html;
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("panel").classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =========================================================
+   HOME VIEW
+========================================================= */
+function home(btnElement = null) {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active-tab"));
+    if (btnElement) {
+        btnElement.classList.add("active-tab");
+    } else {
+        document.querySelector("nav button").classList.add("active-tab");
+    }
+
+    document.getElementById("panel").classList.remove("active");
+    document.getElementById("homePage").style.display = "block";
+    renderHomeGrid();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =========================================================
+   LIVE SEARCH ACROSS ALL WEBSITES
+========================================================= */
+function searchService() {
+    const query = document.getElementById("search").value.toLowerCase().trim();
+    
+    if (!query) {
+        home();
+        return;
+    }
+
+    let matchedItems = [];
+    Object.keys(services).forEach(key => {
+        const icon = services[key].icon || "🔗";
+        services[key].items.forEach(item => {
+            if (item[0].toLowerCase().includes(query) || item[1].toLowerCase().includes(query)) {
+                matchedItems.push({ item: item, icon: icon });
+            }
+        });
+    });
+
+    let html = `
+        <div class="panel-top">
+            <h2>🔍 Search Results for "${query}" (${matchedItems.length})</h2>
+            <button class="back" onclick="clearSearch()">✕ Clear Search</button>
+        </div>
+    `;
+
+    if (matchedItems.length === 0) {
+        html += `<p style="color:#64748b; font-size:16px;">No matching service found. Try another keyword like Farmer, Suno, ElevenLabs, PAN, Scholarship, or Bill.</p>`;
+    } else {
+        html += `<div class="subgrid">`;
+        matchedItems.forEach(entry => {
+            const item = entry.item;
+            const pinned = isSiteFavorite(item[2]);
+            const safeName = item[0].replace(/'/g, "\'");
+            const safeDesc = item[1].replace(/'/g, "\'");
+
+            html += `
+                <div class="sub ${pinned ? 'pinned-sub' : ''}" onclick="window.open('${item[2]}', '_blank', 'noopener,noreferrer')">
+                    <div>
+                        <div class="sub-header-row">
+                            <div class="sub-title">🔗 ${item[0]}</div>
+                            <button class="star-btn ${pinned ? 'is-fav' : ''}" 
+                                    onclick="toggleSubWebsiteFavorite(event, '${safeName}', '${safeDesc}', '${item[2]}', '${entry.icon}', null)"
+                                    title="${pinned ? 'Remove from Top Favorites' : 'Pin this site to #1 on Home'}">
+                                ${pinned ? '⭐' : '☆'}
+                            </button>
+                        </div>
+                        <div class="small">${item[1]}</div>
+                    </div>
+                    <div class="open-tag">Visit Official Portal ↗</div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+    }
+
+    document.getElementById("panel").innerHTML = html;
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("panel").classList.add("active");
+}
+
+function clearSearch() {
+    document.getElementById("search").value = "";
+    home();
+}
+
+/* INITIALIZE PAGE */
+renderHomeGrid();
+</script>
+
+</body>
+</html>
